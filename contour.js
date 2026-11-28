@@ -67,6 +67,12 @@ function contourPath(state, index) {
   return d;
 }
 
+// Spacing is measured centre-to-centre. Remove the stroke width to get
+// the visible gap, which must also be maintained around accent circles.
+function contourEdgeGap(state) {
+  return Math.max(1, state.spacing - state.weight);
+}
+
 // Exact shortest distance to every contour centreline, including the finite
 // tangent sections and semicircle endpoints. Hidden lines are reserved too,
 // so showing a line later never creates a collision.
@@ -97,7 +103,7 @@ function contourClearance(state, x, y) {
       else distance = Math.min(distance, vertical(right, cy, -cy));
     }
   }
-  return distance - state.weight / 2 - 1;
+  return distance - state.weight / 2 - contourEdgeGap(state);
 }
 
 function safeContourDiameter(state, x, y) {
@@ -328,7 +334,7 @@ function initContour() {
 function contourAccentPositions(state) {
   const r = state.radius;
   const s = state.separation / 2;
-  const inner = Math.max(10, r - (state.count - 1) * state.spacing / 2 - state.weight / 2 - 9);
+  const inner = Math.max(10, r - (state.count - 1) * state.spacing / 2 - state.weight / 2 - Math.max(9, contourEdgeGap(state)));
   let positions;
   if (state.arrangement === "loop" || state.arrangement === "arch") {
     positions = [{x:0,y:0}, {x:-r-90,y:-r/2}, {x:r+90,y:r/2}];
