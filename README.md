@@ -32,3 +32,13 @@ Select **Download SVG** to save a 600 by 600 vector file.
 The background stays transparent unless you turn on the background control.
 
 Colour controls open a swatch-only popover and offer documented Pressbooks palette values. The design type selector lists available and planned composition types.
+
+## Export filenames
+
+SVG downloads and exported JSON presets share a composition fingerprint, such as
+`pressbooks-orbital-circles-d9d270e.svg` and
+`pressbooks-orbital-circles-d9d270e.json`. The seven-character SHA-256 prefix
+is derived from normalized preset settings, including the seed and Show all
+state. Repeated exports of the same settings produce the same filename;
+changes to the composition produce a different fingerprint in typical use.
+The short fingerprint is not a guaranteed unique identifier.
