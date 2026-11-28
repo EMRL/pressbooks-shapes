@@ -1643,6 +1643,44 @@ async function importPresetFile(file) {
   document.querySelector("#preset-menu-toggle").focus();
 }
 
+// The original design-control defaults provide a fixed, editable reference
+// for the two earliest composition families.
+function createReferenceCandidate(type) {
+  const radiating = type === "radiating";
+  return {
+    type,
+    settings: {
+      rings: radiating ? 1 : 5,
+      segments: radiating ? 6 : 4,
+      spacing: 8,
+      clearance: 36,
+      variation: 0,
+      scale: 100,
+      rotation: 0,
+      background: true,
+      overlapMode: "normal",
+      dotSize: 12,
+      dotVisible: true,
+      dotX: 0,
+      dotY: 0,
+      dotColor: "#a7a8a9",
+      bandSpan: 200,
+      fanAngle: 44,
+      bandLength: 480,
+      bandWidth: 32,
+      baselineY: 600
+    },
+    colours: (radiating ? RADIATING_DEFAULT_COLOURS : DEFAULT_GROUP_COLOURS).slice(),
+    cellColours: new Map(),
+    emptyCells: new Set(),
+    emptyGroups: new Set(),
+    groupOffsets: new Map(),
+    groupRotations: new Map(),
+    circleSizes: new Map(),
+    seed: 4821
+  };
+}
+
 function createSurpriseCandidate(type = designTypeSelect.value) {
   if (type === "rhythmic") return createRhythmicCandidate();
   if (type === "spiral") return createSpiralCandidate();
@@ -2297,12 +2335,20 @@ document.querySelector("#circle-size").addEventListener("input", function (event
   circleSizes.set(activeGroup, Number(event.target.value));
   render();
 });
-document.querySelector("#reference-circles").addEventListener("click", function () {
-  closePalette(false);
-  pendingGroupIndex = null;
-  groupInspector.classList.remove("is-fading-out");
-  applySurpriseCandidate(createInterlockingCandidate(true));
-});
+// These three families share the same candidate application path.
+for (const [id, createCandidate] of [
+  ["reference-concentric", () => createReferenceCandidate("concentric")],
+  ["reference-radiating", () => createReferenceCandidate("radiating")],
+  ["reference-circles", () => createInterlockingCandidate(true)]
+]) {
+  document.querySelector("#" + id).addEventListener("click", function () {
+    closePalette(false);
+    pendingGroupIndex = null;
+    hoveredIndependent = null;
+    groupInspector.classList.remove("is-fading-out");
+    applySurpriseCandidate(createCandidate());
+  });
+}
 
 function updateSegmentOffset(axis, value) {
   const current = segmentOffsets.get(activeGroup) || { x: 0, y: 0 };
