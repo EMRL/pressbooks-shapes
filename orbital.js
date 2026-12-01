@@ -15,7 +15,7 @@ function orbitalColour(i){if(String(i).startsWith("group:")) return orbitalState
 function orbitalOverride(i){return orbitalState.objects[i] ||= {};}
 function orbitalGeometry(s,i,seed){
   const t=i/(s.count-1), a=s.angle*Math.PI/180, u=seededUnit(i+1,seed), v=seededUnit(i+81,seed);
-  const jitter=s.variation/100, d=s.displacement;
+  const jitter=s.variation/100*VARIATION_STRENGTH, d=s.displacement;
   let x=0,y=0,r=s.diameter/2*(s.inner/100+(1-s.inner/100)*t);
   if(s.arrangement==="drift"){x=d*(t-.5);y=d*(t-.5)*.3;}
   if(s.arrangement==="orbit"){x=d*Math.cos(t*Math.PI*2);y=d*Math.sin(t*Math.PI*2);r=s.diameter/2*(.35+.65*t);}
@@ -181,7 +181,7 @@ function evaluateOrbitalCandidate(c){
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const dx=(x+.5)*600/n-300,dy=(y+.5)*600/n-300,a=-c.settings.rotation*Math.PI/180,px=300+dx*Math.cos(a)-dy*Math.sin(a),py=300+dx*Math.sin(a)+dy*Math.cos(a);
     if(shapes.some(o=>Math.abs(Math.hypot(px-o.x,py-o.y)-o.r)<=o.weight/2)){hits++;sx+=dx;sy+=dy;}}
   const coverage=hits/(n*n);
-  return scoreDesignCandidate({palette:s.groups<=3?1:.7,balance:hits?1-Math.hypot(sx/hits,sy/hits)/180:0,negativeSpace:1-Math.abs(coverage-.28)/.45,restraint:1-s.variation/120,valid:coverage>.055&&coverage<.68});
+  return scoreDesignCandidate({palette:s.groups<=3?1:.7,balance:hits?1-Math.hypot(sx/hits,sy/hits)/180:0,negativeSpace:1-Math.abs(coverage-.28)/.45,restraint:1-s.variation*VARIATION_STRENGTH/120,valid:coverage>.055&&coverage<.68});
 }
 function applyOrbitalCandidate(c){restorePatternFills();restoreOrbitalState(c.orbital);compositionSeed=c.seed;controls.rotation.value=c.settings.rotation;controls.scale.value=c.settings.scale;controls.background.checked=c.settings.background;controls.overlapModes.forEach(i=>i.checked=i.value===c.settings.overlapMode);render();}
 function validOrbitalPreset(p){

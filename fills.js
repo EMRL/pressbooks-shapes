@@ -210,10 +210,11 @@ function generatedGroupPatternFits(candidate, index, pattern) {
     return generatedPatternFits(geometry.r * 2,pattern);
   }
   if (candidate.type === "radiating") {
+    const strength = variation * VARIATION_STRENGTH;
     if (candidate.emptyCells.has(cellKey(0, index)) || candidate.cellColours.has(cellKey(0, index))) return false;
-    const width = raw.bandWidth * scale * (1 + (seededUnit(index + 47,candidate.seed) - .5) * variation * .4);
+    const width = raw.bandWidth * scale * (1 + (seededUnit(index + 47,candidate.seed) - .5) * strength * .4);
     const position = raw.segments === 1 ? .5 : index / (raw.segments - 1);
-    const length = raw.bandLength * scale * Math.max(.35,.64 + .36 * Math.sin(Math.PI * position) + (seededUnit(index + 29,candidate.seed) - .5) * variation * .5);
+    const length = raw.bandLength * scale * Math.max(.35,.64 + .36 * Math.sin(Math.PI * position) + (seededUnit(index + 29,candidate.seed) - .5) * strength * .5);
     return generatedPatternFits(Math.min(width,length),pattern);
   }
   const outer = 245 * scale, inner = outer * raw.clearance / 100;
