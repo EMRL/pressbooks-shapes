@@ -1,5 +1,6 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 const CENTER = 300;
+const VARIATION_STRENGTH = 1.2;
 const BRAND_PALETTE = [
   { name: "Publish", values: [["20", "#f1d2d4"], ["40", "#e4a6a8"], ["60", "#d6797d"], ["80", "#c94d51"], ["100", "#bb2026"], ["120", "#922723"]] },
   { name: "Pathways", values: [["20", "#dfedf0"], ["40", "#bedae0"], ["60", "#9ec8d1"], ["80", "#7db5c1"], ["100", "#5da3b2"], ["120", "#4a828e"]] },
@@ -212,6 +213,9 @@ function restoreDesignState(snapshot) {
 
 function updateDesignChrome() {
   const type = designTypeSelect.value;
+  document.querySelectorAll("[data-reference-layout]").forEach(button => {
+    button.hidden = button.dataset.referenceLayout !== type;
+  });
   const radiating = type === "radiating";
   const interlocking = type === "interlocking";
   const contour = type === "contour";
@@ -848,7 +852,7 @@ function readSettings() {
 function createRadiatingBands(settings) {
   return Array.from({ length: settings.segments }, function (_, segment) {
     const position = settings.segments === 1 ? 0.5 : segment / (settings.segments - 1);
-    const variation = settings.variation;
+    const variation = settings.variation * VARIATION_STRENGTH;
     const angleJitter = (seededUnit(segment + 11) - 0.5) * variation * 18;
     const lengthFactor = Math.max(0.35, 0.64 + 0.36 * Math.sin(Math.PI * position) + (seededUnit(segment + 29) - 0.5) * variation * 0.5);
     const widthFactor = 1 + (seededUnit(segment + 47) - 0.5) * variation * 0.4;
@@ -896,7 +900,7 @@ function circleGeometry(settings, segment, seed, sizes) {
     x = Math.cos(angle) * radius;
     y = Math.sin(angle) * radius;
   }
-  const variation = settings.variation;
+  const variation = settings.variation * VARIATION_STRENGTH;
   x += (seededUnit(segment + 71, seed) - 0.5) * variation * diameter * 0.35;
   y += (seededUnit(segment + 83, seed) - 0.5) * variation * diameter * 0.35;
   const r = diameter / 2 * (sizes.get(segment) || 100) / 100
@@ -963,7 +967,7 @@ function renderComposition() {
       const inner = outer - ringWidth;
       for (let segment = 0; segment < settings.segments; segment += 1) {
         const ringJitter = settings.variation === 0 ? 0 : seededUnit(ring + 1) * 2 - 1;
-        const offset = ringJitter * settings.variation * segmentAngle * 0.3;
+        const offset = ringJitter * settings.variation * VARIATION_STRENGTH * segmentAngle * 0.3;
         const groupRotation = segmentRotations.get(segment) || 0;
         const start = 180 + groupRotation + ring * offset + segment * segmentAngle;
         const end = 180 + groupRotation + ring * offset + (segment + 1) * segmentAngle;
@@ -2026,7 +2030,7 @@ function scoreConcentricCandidate(candidate, geometry) {
   });
   const meanOffset = offsets.reduce(function (sum, offset) { return sum + Math.hypot(offset.x, offset.y) / 40; }, 0) / offsets.length;
   const meanRotation = rotations.reduce(function (sum, rotation) { return sum + rotation / 45; }, 0) / rotations.length;
-  const variation = candidate.settings.variation / 30;
+  const variation = candidate.settings.variation * VARIATION_STRENGTH / 30;
   const scaleChange = Math.abs(candidate.settings.scale - 100) / 30;
   const restraint = clamp01(1 - (0.35 * meanOffset + 0.25 * meanRotation + 0.2 * variation + 0.2 * scaleChange));
   const valid = geometry.visibleSections >= Math.min(3, candidate.settings.rings)
@@ -2093,7 +2097,7 @@ function measureConcentricCandidate(candidate) {
         const ringOuter = outerRadius - ring * (ringWidth + gap);
         const ringInner = ringOuter - ringWidth;
         if (radius > ringOuter || radius < ringInner) continue;
-        const jitter = settings.variation === 0 ? 0 : (seededUnit(ring + 1, candidate.seed) * 2 - 1) * (settings.variation / 100) * segmentAngle * 0.3;
+        const jitter = settings.variation === 0 ? 0 : (seededUnit(ring + 1, candidate.seed) * 2 - 1) * (settings.variation / 100) * VARIATION_STRENGTH * segmentAngle * 0.3;
         const start = 180 + (candidate.groupRotations.get(segment) || 0) + ring * jitter + segment * segmentAngle;
         const angle = (Math.atan2(localY, localX) * 180 / Math.PI + 360) % 360;
         const relativeAngle = ((angle - start) % 360 + 360) % 360;
@@ -2167,7 +2171,7 @@ function evaluateRadiatingCandidate(candidate) {
       for (let segment = 0; segment < settings.segments; segment += 1) {
         if (candidate.emptyGroups.has(segment) || candidate.emptyCells.has(cellKey(0, segment))) continue;
         const position = settings.segments === 1 ? 0.5 : segment / (settings.segments - 1);
-        const variation = settings.variation / 100;
+        const variation = settings.variation / 100 * VARIATION_STRENGTH;
         const angleJitter = (seededUnit(segment + 11, candidate.seed) - 0.5) * variation * 18;
         const lengthFactor = Math.max(0.35, 0.64 + 0.36 * Math.sin(Math.PI * position) + (seededUnit(segment + 29, candidate.seed) - 0.5) * variation * 0.5);
         const widthFactor = 1 + (seededUnit(segment + 47, candidate.seed) - 0.5) * variation * 0.4;
@@ -2207,7 +2211,7 @@ function evaluateRadiatingCandidate(candidate) {
   const balance = clamp01(1 - geometry.centroidOffset / 0.3);
   const negativeSpace = clamp01(1 - Math.abs(geometry.coverage - 0.28) / 0.28);
   const restraint = clamp01(1 - (0.35 * settings.fanAngle / 70
-    + 0.3 * settings.variation / 35
+    + 0.3 * settings.variation * VARIATION_STRENGTH / 35
     + 0.2 * Math.abs(settings.scale - 100) / 25
     + 0.15 * settings.bandWidth / 72));
   const valid = geometry.visibleBands >= Math.min(3, settings.segments)
